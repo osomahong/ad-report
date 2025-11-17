@@ -243,6 +243,7 @@ Meta Marketing API를 호출하여 광고 성과 데이터를 조회하고 가�
 
 UI는 재사용 가능한 컴포넌트로 분리하여 개발한다. 모든 컴포넌트는 `shadcn/ui`를 기반으로 구현한다.
 
+*   `app/page.tsx`: 랜딩/마케팅 페이지. Hero, 가치 제안 카드, 3단계 진행 과정, 추천사, 최종 CTA 섹션을 포함하여 `/reports` 엑세스와 Google 로그인 CTA를 모두 제공한다.
 *   `app/reports/page.tsx`: 리포트 페이지의 메인 컨테이너. 모든 하위 컴포넌트를 조합하고 전체적인 상태를 관리.
     *   `components/reports/ReportFilters.tsx`: 광고 계정, 날짜 범위, 레벨 선택 등 필터링 UI를 포함하는 클라이언트 컴포넌트.
     *   `components/reports/KpiCardGrid.tsx`: KPI 요약 정보를 표시하는 카드들의 그리드. `KpiSummary` 데이터를 props로 받음.
@@ -254,7 +255,7 @@ UI는 재사용 가능한 컴포넌트로 분리하여 개발한다. 모든 컴�
 
 *   **인증 방식**: `NextAuth.js` 라이브러리와 `GoogleProvider`를 사용하여 Google OAuth 2.0을 구현한다.
 *   **세션 관리**: 서버 및 클라이언트에서 `useSession`, `getServerSession` 헬퍼 함수를 통해 사용자 세션을 관리한다.
-*   **경로 보호**: `/reports` 경로는 Middleware (`middleware.ts`) 또는 서버 컴포넌트 내 세션 확인 로직을 통해 인증된 사용자만 접근할 수 있도록 보호한다.
+*   **경로 보호**: `/reports` 경로는 Proxy (`proxy.ts`) 또는 서버 컴포넌트 내 세션 확인 로직을 통해 인증된 사용자만 접근할 수 있도록 보호한다.
 *   **보안 정보 관리**: `META_CLIENT_ID`, `META_CLIENT_SECRET`, `META_ACCESS_TOKEN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` 등 모든 민감 정보는 Vercel의 환경 변수(Environment Variables)에 저장한다. 코드에 절대 하드코딩하지 않는다 (YAGNI, Security 원칙).
 
 ---

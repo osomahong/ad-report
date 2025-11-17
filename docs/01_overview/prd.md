@@ -161,6 +161,18 @@ level: 'campaign' | 'adset' | 'ad'```
 | ...    | ...    | ...    | ...  | ...  | ...  |
 ```
 
+## / (Landing)
+
+```
+Hero: "실시간 Meta 광고 리포트를 한 페이지로" — 설명 문단 + CTA 2개(리포트 보기, Google 로그인)
+Value Props: 초단위 KPI, 계층형 맥락, ISMS-P 준수 보안을 강조한 3열 카드
+How it works: 로그인 → 필터 설정 → 리포트 공유 3단계 설명
+Testimonials: 퍼포먼스 리더들의 인용구 2개 이상
+Final CTA: Meta Ads 리포트 단순화를 재차 권유하는 섹션
+```
+
+랜딩 페이지는 서비스 가치와 마케팅 메시지를 충분히 전달하고, `/reports` 체험과 Google 로그인 유입을 동시에 유도해야 한다.
+
 ---
 
 # 8. 🔒 권한 및 보안

@@ -150,11 +150,17 @@ const handler = NextAuth({
 export { handler as GET, handler as POST };
 ```
 
-**미들웨어를 통한 경로 보호:**
-프로젝트 루트에 `middleware.ts` 파일을 생성합니다.
+**Proxy를 통한 경로 보호:**
+프로젝트 루트에 `proxy.ts` 파일을 생성합니다.
 
 ```typescript
-export { default } from 'next-auth/middleware';
+import { withAuth } from 'next-auth/middleware';
+
+export const proxy = withAuth({
+  pages: {
+    signIn: '/api/auth/signin',
+  },
+});
 
 export const config = { matcher: ['/reports'] };
 ```
@@ -255,7 +261,42 @@ export function processReportData(data: any[]) {
 
 ---
 
-## Phase 3: 리포트 UI 구현 (`/reports` 페이지)
+## Phase 3: 랜딩 페이지 구현 (`/` 페이지)
+
+**목표**: 서비스 가치를 마케팅 관점에서 설명하고 `/reports` 체험 및 Google 로그인으로 이어지는 사용자 흐름을 만든다.
+
+- `app/page.tsx`에 Hero, 가치 제안 카드 3개 이상, 단계별 사용 방법(3스텝), 고객 추천사, 최종 CTA 섹션을 배치한다.
+- CTA 버튼 2개(`리포트 보기`, `Google 로그인`)를 Hero와 마지막 섹션에 모두 제공한다.
+- 복잡한 상태는 필요 없으므로 정적 배열을 정의한 뒤 `map`으로 카드/추천사를 렌더링한다.
+- Tailwind 유틸 클래스로 레이아웃과 타이포그래피를 구성하고, `bg-gradient`, `rounded-3xl`, `border` 등을 활용해 SaaS 랜딩 느낌을 유지한다.
+- 섹션마다 `shadcn/ui`의 `Card`, `Button`, `Badge`, `Separator`, `Avatar`, `Quote` 등 기본 컴포넌트를 조합해 일관된 톤앤매너를 유지한다. 커스텀 스타일이 필요하면 `className`을 통해 Tailwind 유틸을 덧입힌다.
+
+### 섹션 구성 상세
+
+1. **Hero**
+   - 레이아웃: `Card` 안에 `Badge`(Beta 표기), `h1`, 짧은 설명 문단, CTA 버튼 2개(`Button` with `variant="default"`, `variant="outline"`).
+   - 배경: `from-slate-900 via-indigo-900 to-slate-900` 그라디언트를 `div`에 적용하고, `Card`에는 반투명 `bg-background/90`를 적용해 대비 확보.
+2. **Value Proposition**
+   - `Card` 3~4개를 `Grid`로 배치하고 각 카드 내에 `Icon`(Lucide), 제목, 2줄 설명을 넣는다.
+   - KPI 전달을 위해 `Badge` 또는 `Label`을 사용해 “초단위 KPI” 등의 키워드를 강조한다.
+3. **How it Works**
+   - 정적 배열 `[{step: 1, title: ..., desc: ...}]`을 순회하며 `Card` 리스트를 만든다.
+   - `Separator`를 단계 사이에 넣어 흐름을 시각적으로 구분하고, 각 카드 상단에는 `Badge`로 Step 번호를 표기한다.
+4. **Testimonials**
+   - `Card` 또는 `blockquote` 요소를 `shadcn/ui`의 `Quote` 스타일로 구현하고, 하단에 `Avatar`, 이름, 직함을 배치한다.
+   - `aria-label`을 부여해 보이스오버에서도 “고객 추천사” 섹션임을 알 수 있게 한다.
+5. **Final CTA**
+   - Hero와 동일한 컴포넌트 세트를 재사용해 UI 통일성을 유지하고, `/reports` 링크 버튼에 `Button` + `ArrowRight` 아이콘 조합을 사용한다.
+
+### 반응형 및 접근성 체크리스트
+
+- `max-w-6xl`, `mx-auto`, `px-6`를 기본 그리드 폭으로 사용하고, 모바일에서는 `grid-cols-1`, 데스크톱에서는 `md:grid-cols-3` 패턴을 반복한다.
+- CTA 버튼에 `aria-label`을 추가하고 `Button` 컴포넌트의 `asChild` 옵션으로 `Link` 래핑을 적용한다.
+- 텍스트 대비는 WCAG AA(4.5:1) 이상을 유지하며, 배경 위에 문구가 올라가는 경우 반투명 `Card` 또는 `bg-black/50` 오버레이를 추가한다.
+
+---
+
+## Phase 4: 리포트 UI 구현 (`/reports` 페이지)
 
 **목표**: 구현된 `/api/reports` API와 연동하여, 사용자가 필터를 선택하고 KPI 요약 카드와 상세 데이터 테이블을 확인할 수 있는 UI를 개발합니다.
 
@@ -312,7 +353,7 @@ export default function ReportsPage() {
 
 ---
 
-## Phase 4: 최종 통합, E2E 테스트 및 배포
+## Phase 5: 최종 통합, E2E 테스트 및 배포
 
 **목표**: 모든 기능이 올바르게 통합되었는지 검증하고, 보안 요구사항을 최종 점검한 후 Vercel에 배포합니다.
 

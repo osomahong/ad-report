@@ -1,0 +1,10 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/auth/[...nextauth]/route": "/api/auth/[...nextauth]",
+  "/api/reports/route": "/api/reports",
+  "/auth/signin/page": "/auth/signin",
+  "/demo/page": "/demo",
+  "/page": "/",
+  "/reports/page": "/reports"
+}

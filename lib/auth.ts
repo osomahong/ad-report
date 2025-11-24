@@ -15,6 +15,9 @@ export const authOptions: NextAuthOptions = {
       clientSecret: assertEnv(process.env.GOOGLE_CLIENT_SECRET, 'GOOGLE_CLIENT_SECRET'),
     }),
   ],
+  pages: {
+    signIn: '/auth/signin',
+  },
   session: {
     strategy: 'jwt',
   },
@@ -26,8 +29,5 @@ export const authOptions: NextAuthOptions = {
       }
       return session;
     },
-  },
-  pages: {
-    signIn: '/api/auth/signin',
   },
 };

@@ -22,6 +22,18 @@ export interface ReportRow {
   cpc: number;
   cpa: number;
   roas: number;
+  // 확장 필드
+  reach?: number;
+  frequency?: number;
+  cpm?: number;
+  cpp?: number;
+  linkClicks?: number;
+  videoViews?: number;
+  videoViewRate?: number;
+  addToCart?: number;
+  initiateCheckout?: number;
+  leads?: number;
+  costPerLead?: number;
 }
 
 export interface KpiSummary {
@@ -34,12 +46,31 @@ export interface KpiSummary {
   cpc: number;
   cpa: number;
   roas: number;
+  // 확장 필드
+  reach?: number;
+  frequency?: number;
+  cpm?: number;
+  cpp?: number;
+  linkClicks?: number;
+  videoViews?: number;
+  videoViewRate?: number;
+  addToCart?: number;
+  initiateCheckout?: number;
+  leads?: number;
+  costPerLead?: number;
 }
 
 export interface ReportApiResponse {
   summary: KpiSummary;
   rows: ReportRow[];
   level: ReportLevel;
+  currency?: string;
+}
+
+export interface CurrencyInfo {
+  code: string;
+  symbol: string;
+  locale: string;
 }
 
 export interface ApiError {

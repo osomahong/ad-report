@@ -1,0 +1,3 @@
+module.exports=[35112,(a,b,c)=>{"use strict";b.exports=a.r(42602).vendored["react-ssr"].ReactDOM},40695,a=>{"use strict";var b=a.i(87924),c=a.i(72131);let d={default:"bg-black text-white hover:bg-black/85",outline:"border border-black text-black hover:bg-black/5"},e=(0,c.forwardRef)(({className:a,variant:c="default",...e},f)=>(0,b.jsx)("button",{ref:f,className:((...a)=>a.filter(Boolean).join(" "))("inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none h-10 px-4 py-2",d[c],a),...e}));e.displayName="Button",a.s(["Button",0,e])}];
+
+//# sourceMappingURL=_ec111ab1._.js.map

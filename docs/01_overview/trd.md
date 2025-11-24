@@ -244,6 +244,7 @@ Meta Marketing API를 호출하여 광고 성과 데이터를 조회하고 가�
 UI는 재사용 가능한 컴포넌트로 분리하여 개발한다. 모든 컴포넌트는 `shadcn/ui`를 기반으로 구현한다.
 
 *   `app/page.tsx`: 랜딩/마케팅 페이지. Hero, 가치 제안 카드, 3단계 진행 과정, 추천사, 최종 CTA 섹션을 포함하여 `/reports` 엑세스와 Google 로그인 CTA를 모두 제공한다.
+*   `app/auth/signin/page.tsx`: Google OAuth 전용 풀스크린 페이지. 좌측에는 브랜드 메시지 또는 간단한 일러스트, 우측에는 `signIn('google')` 버튼과 개인정보 처리 안내를 배치하여 랜딩과 시각적으로 구분한다. 모달/사이드 패널이 아닌 **라우트 전환** 방식으로 구현한다.
 *   `app/reports/page.tsx`: 리포트 페이지의 메인 컨테이너. 모든 하위 컴포넌트를 조합하고 전체적인 상태를 관리.
     *   `components/reports/ReportFilters.tsx`: 광고 계정, 날짜 범위, 레벨 선택 등 필터링 UI를 포함하는 클라이언트 컴포넌트.
     *   `components/reports/KpiCardGrid.tsx`: KPI 요약 정보를 표시하는 카드들의 그리드. `KpiSummary` 데이터를 props로 받음.

@@ -14,32 +14,54 @@ const assertEnv = (value: string | undefined, name: string) => {
 const buildMetaUrl = (
   adAccountId: string,
   startDate: string,
-  endDate: string
+  endDate: string,
+  level: ReportLevel
 ) => {
   const url = new URL(
     `https://graph.facebook.com/${META_API_VERSION}/act_${adAccountId}/insights`
   );
-  url.searchParams.set('level', 'ad');
-  url.searchParams.set('breakdowns', 'date_start');
+  url.searchParams.set('level', level);
   url.searchParams.set('time_range', JSON.stringify({ since: startDate, until: endDate }));
-  url.searchParams.set(
-    'fields',
-    [
-      'date_start',
-      'date_stop',
+  url.searchParams.set('time_increment', '1');
+  const baseFields = [
+    'date_start',
+    'date_stop',
+    'impressions',
+    'clicks',
+    'spend',
+    'actions',
+    'conversions',
+    'purchase_roas',
+    // 확장 필드
+    'reach',
+    'frequency',
+    'cpm',
+    'cpp',
+    'cost_per_inline_link_click',
+    'inline_link_clicks',
+    'video_30_sec_watched_actions',
+    'video_p25_watched_actions',
+    'video_p50_watched_actions',
+    'video_p75_watched_actions',
+    'video_p100_watched_actions',
+  ];
+
+  const idFieldsByLevel: Record<ReportLevel, string[]> = {
+    campaign: ['campaign_id', 'campaign_name'],
+    adset: ['campaign_id', 'campaign_name', 'adset_id', 'adset_name'],
+    ad: [
       'campaign_id',
       'campaign_name',
       'adset_id',
       'adset_name',
       'ad_id',
       'ad_name',
-      'impressions',
-      'clicks',
-      'spend',
-      'actions',
-      'conversions',
-      'purchase_roas',
-    ].join(',')
+    ],
+  };
+
+  url.searchParams.set(
+    'fields',
+    [...idFieldsByLevel[level], ...baseFields, 'account_currency'].join(',')
   );
   return url;
 };
@@ -63,7 +85,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const metaUrl = buildMetaUrl(adAccountId, startDate, endDate);
+    const metaUrl = buildMetaUrl(adAccountId, startDate, endDate, rawLevel as ReportLevel);
     const response = await fetch(metaUrl, {
       headers: {
         Authorization: `Bearer ${assertEnv(process.env.META_ACCESS_TOKEN, 'META_ACCESS_TOKEN')}`,

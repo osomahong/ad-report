@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 88, "column": 0}, "map": {"version":3,"sources":["file:///Users/shhong/%E1%84%86%E1%85%AE%E1%86%AB%E1%84%89%E1%85%A5/meta-report/proxy.ts"],"sourcesContent":["import { withAuth } from 'next-auth/middleware';\n\nexport const proxy = withAuth({\n  pages: {\n    signIn: '/auth/signin',\n  },\n});\n\nexport const config = {\n  matcher: ['/reports'],\n};\n"],"names":[],"mappings":";;;;;;AAAA;;AAEO,MAAM,QAAQ,IAAA,sJAAQ,EAAC;IAC5B,OAAO;QACL,QAAQ;IACV;AACF;AAEO,MAAM,SAAS;IACpB,SAAS;QAAC;KAAW;AACvB"}}]
+}

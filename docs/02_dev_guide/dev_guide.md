@@ -110,7 +110,7 @@ it('should redirect to login page if user is not authenticated', () => {
   // ... (라우터 모킹 및 페이지 렌더링 로직)
 
   // Assert: 로그인 페이지로 리디렉션되었는지 확인합니다.
-  expect(mockRouter.push).toHaveBeenCalledWith('/api/auth/signin');
+  expect(mockRouter.push).toHaveBeenCalledWith('/auth/signin');
 });
 ```
 
@@ -119,11 +119,11 @@ it('should redirect to login page if user is not authenticated', () => {
 이제 테스트를 통과시키기 위한 최소한의 코드를 작성합니다.
 
 **환경 변수 설정:**
-프로젝트 루트에 `.env.local` 파일을 생성합니다.
+프로젝트 루트에 `.env` 파일을 생성합니다.
 
 > **ISMS-P (C-2) 키 관리**: 비밀 키는 절대 코드에 하드코딩하지 않습니다. 환경 변수를 사용하고, 이 파일은 `.gitignore`에 반드시 포함되어야 합니다.
 
-```.env.local
+```.env
 GOOGLE_CLIENT_ID="YOUR_GOOGLE_CLIENT_ID"
 GOOGLE_CLIENT_SECRET="YOUR_GOOGLE_CLIENT_SECRET"
 NEXTAUTH_SECRET="A_STRONG_RANDOM_SECRET" # `openssl rand -base64 32` 명령어로 생성
@@ -151,14 +151,14 @@ export { handler as GET, handler as POST };
 ```
 
 **Proxy를 통한 경로 보호:**
-프로젝트 루트에 `proxy.ts` 파일을 생성합니다.
+프로젝트 루트에 `proxy.ts` 파일을 생성합니다. 데모 체험용 `/demo` 경로는 인증 없이 접근해야 하므로 `matcher`에는 포함하지 않습니다.
 
 ```typescript
 import { withAuth } from 'next-auth/middleware';
 
 export const proxy = withAuth({
   pages: {
-    signIn: '/api/auth/signin',
+    signIn: '/auth/signin',
   },
 });
 
@@ -171,6 +171,13 @@ export const config = { matcher: ['/reports'] };
 
 - 인증 관련 설정이 복잡해질 경우, `lib/authOptions.ts`와 같은 별도 파일로 분리하여 코드의 가독성과 단일 책임 원칙(SRP)을 준수합니다.
 - `SessionProvider`를 `layout.tsx`에 추가하여 전역적으로 세션 상태를 관리하도록 구조를 개선합니다.
+
+### 5. 로그인 페이지 전용 라우트 구성
+
+- `app/auth/signin/page.tsx`를 생성하고, 랜딩 페이지 우측 슬라이드 패널 대신 **풀스크린 라우트 전환**으로 로그인 흐름을 만든다.
+- 레이아웃은 좌측 영역(브랜드 메시지, 제품 스크린샷)과 우측 영역(Headline, 짧은 설명, `signIn('google')` 버튼, 개인정보 처리 안내)으로 2열 분할한다.
+- Hero/Value Props 등 랜딩 섹션을 재사용하지 말고, 로그인 화면을 최소 요소로 유지해 사용자가 현재 위치를 명확히 인지하도록 한다.
+- 상단에 `Button` + `Link` 조합으로 `메인으로 돌아가기` CTA를 제공하여 혼란 없이 랜딩으로 복귀할 수 있게 한다.
 
 ---
 
@@ -257,7 +264,7 @@ export function processReportData(data: any[]) {
 
 `msw` (Mock Service Worker) 또는 `jest.mock`을 사용하여 외부 Meta API 호출을 모킹하고, API 핸들러가 이 모의 데이터를 올바르게 처리하는지 통합 테스트를 진행합니다.
 
-> **ISMS-P (C-2) 키 관리**: Meta Access Token은 `.env.local`에 `META_ACCESS_TOKEN`으로 저장하고, API 호출 시 `Authorization` 헤더에 담아 사용합니다.
+> **ISMS-P (C-2) 키 관리**: Meta Access Token은 `.env`에 `META_ACCESS_TOKEN`으로 저장하고, API 호출 시 `Authorization` 헤더에 담아 사용합니다.
 
 ---
 
@@ -353,7 +360,66 @@ export default function ReportsPage() {
 
 ---
 
-## Phase 5: 최종 통합, E2E 테스트 및 배포
+## Phase 5: 데이터 시각화 및 확장 지표 추가
+
+**목표**: Recharts를 활용한 고급 차트 컴포넌트를 구현하고, Meta API에서 더 많은 광고 지표를 수집합니다.
+
+### 1. Recharts 라이브러리 설치
+
+```bash
+npm install recharts
+```
+
+### 2. 차트 컴포넌트 구현
+
+**TrendChart (트렌드 차트)**
+- 일별 성과 추이를 라인 차트로 시각화
+- 지출, ROAS, 전환수 등 다중 지표 동시 표시
+- 이중 Y축으로 서로 다른 스케일의 지표 비교
+
+**FunnelChart (퍼널 차트)**
+- 노출 → 클릭 → 전환 흐름 시각화
+- 단계별 전환율 자동 계산
+- 가로 막대 차트로 각 단계 규모 비교
+
+**PerformanceChart (성과 비교 차트)**
+- 캠페인/광고세트/광고별 순위 비교
+- 상위 N개 항목 필터링
+- 다양한 지표 선택 가능
+
+### 3. Meta API 필드 확장
+
+**추가 필드**:
+- `reach`, `frequency`: 도달 및 빈도
+- `cpm`, `cpp`: 비용 효율성
+- `inline_link_clicks`: 링크 클릭
+- `video_p100_watched_actions`: 동영상 완료 시청
+- actions 배열에서 `add_to_cart`, `initiate_checkout`, `lead` 추출
+
+### 4. 계산 지표 추가
+
+```typescript
+cpm = (spend / impressions) × 1000
+cpp = (spend / reach) × 1000
+frequency = impressions / reach
+videoViewRate = videoViews / impressions
+costPerLead = spend / leads
+```
+
+### 5. 페이지 통합
+
+**데모 페이지 (`/demo`)**:
+- 기존 SVG 차트를 Recharts로 교체
+- 퍼널 차트 및 성과 비교 차트 추가
+
+**리포트 페이지 (`/reports`)**:
+- 일별 트렌드 차트 추가
+- 레벨별 성과 비교 차트 추가
+- 전환 퍼널 분석 추가
+
+---
+
+## Phase 6: 최종 통합, E2E 테스트 및 배포
 
 **목표**: 모든 기능이 올바르게 통합되었는지 검증하고, 보안 요구사항을 최종 점검한 후 Vercel에 배포합니다.
 
@@ -382,7 +448,7 @@ export default function ReportsPage() {
 
 1.  GitHub 레포지토리에 프로젝트를 Push합니다.
 2.  Vercel 대시보드에서 해당 레포지토리를 Import하여 프로젝트를 생성합니다.
-3.  **Settings > Environment Variables** 메뉴에서 `.env.local`에 있던 모든 환경 변수를 동일하게 설정합니다.
+3.  **Settings > Environment Variables** 메뉴에서 `.env`에 있던 모든 환경 변수를 동일하게 설정합니다.
 4.  Vercel이 자동으로 빌드 및 배포를 진행합니다. 배포된 URL에 접속하여 모든 기능이 정상 작동하는지 최종 확인합니다.
 
 ---

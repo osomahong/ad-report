@@ -63,14 +63,14 @@ meta-ads-reporter/
 │   ├── report-processor.ts
 │   └── types.ts
 ├── proxy.ts
-├── .env.local
+├── .env
 └── tsconfig.json
 ```
 
 ## 5. 파일별 구현 요구사항
 
 ### 5.1 환경 및 설정
-#### `.env.local`
+#### `.env`
 - Google OAuth, NextAuth, Meta Access Token을 위한 플레이스홀더를 명확하게 정의.
 - 예시 값을 제공하되 실제 키는 입력하지 말고, `NEXTAUTH_SECRET` 생성 명령도 안내.
 
@@ -103,7 +103,7 @@ meta-ads-reporter/
 
 #### `proxy.ts`
 - `withAuth` 프록시로 `/reports` 경로를 보호.
-- 인증 실패 시 `/api/auth/signin`으로 리다이렉트하고, 정적 자원은 제외.
+- 인증 실패 시 `/auth/signin`으로 리다이렉트하고, 정적 자원은 제외.
 
 ### 5.4 데이터 API 레이어
 #### `app/api/reports/route.ts`

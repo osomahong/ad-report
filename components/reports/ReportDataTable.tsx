@@ -8,8 +8,10 @@ import {
 } from '@/components/ui/table';
 import { ReportLevel, ReportRow } from '@/lib/types';
 
+type ColumnKey = keyof ReportRow | 'ctrPct';
+
 interface Column {
-  key: keyof ReportRow | 'ctrPct';
+  key: ColumnKey;
   label: string;
 }
 
@@ -39,15 +41,24 @@ const levelColumns: Record<ReportLevel, Column[]> = {
 };
 
 const numberFormatter = new Intl.NumberFormat('ko-KR');
-const currencyFormatter = new Intl.NumberFormat('ko-KR', {
+const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
-  currency: 'KRW',
+  currency: 'USD',
   maximumFractionDigits: 0,
 });
 const percentFormatter = new Intl.NumberFormat('ko-KR', {
   style: 'percent',
   maximumFractionDigits: 2,
 });
+
+const positiveKeys: ColumnKey[] = ['impressions', 'clicks', 'conversions', 'ctrPct', 'roas'];
+const negativeKeys: ColumnKey[] = ['spend', 'cpc', 'cpa'];
+
+const getToneClass = (key: ColumnKey) => {
+  if (positiveKeys.includes(key)) return 'text-red-500';
+  if (negativeKeys.includes(key)) return 'text-blue-500';
+  return undefined;
+};
 
 interface Props {
   rows: ReportRow[];
@@ -76,7 +87,7 @@ const formatValue = (key: Column['key'], row: ReportRow) => {
 };
 
 export const ReportDataTable = ({ rows, level }: Props) => {
-  const columns = [...levelColumns[level], ...baseColumns];
+  const columns = [...baseColumns, ...levelColumns[level]];
 
   return (
     <div className="overflow-x-auto">
@@ -91,9 +102,11 @@ export const ReportDataTable = ({ rows, level }: Props) => {
         <TableBody>
           {rows.map((row) => (
             <TableRow key={`${row.date}-${row.campaignId}-${row.adsetId}-${row.adId}`}>
-              {columns.map((column) => (
-                <TableCell key={column.key}>{formatValue(column.key, row)}</TableCell>
-              ))}
+            {columns.map((column) => (
+              <TableCell key={column.key} className={getToneClass(column.key)}>
+                {formatValue(column.key, row)}
+              </TableCell>
+            ))}
             </TableRow>
           ))}
           {!rows.length && (
